@@ -2,3 +2,11 @@ numpy>=1.26
 kokoro-onnx>=0.4      # voce locale gratuita
 vosk==0.3.44          # ascolto offline della parola di risveglio
 sounddevice>=0.5      # microfono
+edge-tts==6.1.12
+moviepy==1.0.3
+Pillow==10.4.0
+google-api-python-client==2.149.0
+google-auth-oauthlib==1.2.1
+google-auth-httplib2==0.2.0
+requests==2.32.3
+APScheduler==3.10.4a
