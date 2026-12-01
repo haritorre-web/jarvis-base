@@ -354,24 +354,37 @@
       logMsg('Tu', text);
       setJarvisState('speaking', 'ELABORAZIONE RISPOSTA...');
       try {
-        const res = await fetch('/api/comando', {
+        let endpoint = '/chiedi';
+        let bodyData = { messaggio: text };
+        const low = text.toLowerCase();
+
+        if (low.includes('crea') && low.includes('short')) {
+          endpoint = '/short/crea';
+        } else if (low === 'va bene' || low === 'pubblica' || low.includes('pubblica')) {
+          endpoint = '/short/conferma';
+        } else if (calling) {
+          endpoint = '/chiamata/turno';
+          bodyData = { testo: text };
+        }
+
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ testo: text, messaggio: text })
+          body: JSON.stringify(bodyData)
         });
         const data = await res.json();
-        const reply = data.risposta || data.reply || data.messaggio || 'Comando eseguito, Signore.';
+        const reply = data.risposta || data.message || data.reply || 'Comando eseguito, Signore.';
         logMsg('Jarvis', reply);
         const vid = document.getElementById('previewVideo');
-        vid.src = (data.video_url || '/short_preview') + '?t=' + Date.now();
-        speakReply(reply);
+        vid.src = '/short_preview?t=' + Date.now();
+        await speakReply(reply);
       } catch (e) {
         logMsg('Jarvis', 'Errore di connessione con il nucleo, Signore.');
         setJarvisState(calling ? 'listening' : 'idle');
       }
     }
 
-        let currentAudio = null;
+    let currentAudio = null;
     async function speakReply(text) {
       setJarvisState('speaking');
       try {
@@ -394,7 +407,6 @@
         setJarvisState(calling ? 'listening' : 'idle');
       }
     }
-    
 
     function sendCmd() {
       const inp = document.getElementById('cmdInput');
@@ -408,14 +420,27 @@
       sendTextToJarvis(cmd);
     }
 
-    function toggleCall() {
+    async function toggleCall() {
       const btn = document.getElementById('callBtn');
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!calling) {
         calling = true;
         btn.textContent = 'Termina Chiamata';
         btn.classList.add('active-call');
-        speakReply('Salve Signore. La ascolto.');
+        setJarvisState('speaking', 'CONNESSIONE VOCALE...');
+        try {
+          const res = await fetch('/chiamata/avvia', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          });
+          const data = await res.json();
+          const saluto = data.saluto || 'Salve Signore. La ascolto.';
+          logMsg('Jarvis', saluto);
+          await speakReply(saluto);
+        } catch (e) {
+          await speakReply('Salve Signore. La ascolto.');
+        }
         if (SR) {
           recognition = new SR();
           recognition.lang = 'it-IT';
@@ -423,13 +448,25 @@
           recognition.interimResults = false;
           recognition.onstart = () => { if (mode !== 'speaking') setJarvisState('listening'); };
           recognition.onresult = (e) => {
-            const said = e.results[e.results.length - 1].transcript.trim();
+            const said = e.results[e.results.length - 1][0].transcript.trim();
             if (said) sendTextToJarvis(said);
           };
           recognition.onend = () => { if (calling) try { recognition.start(); } catch (_) {} };
           recognition.start();
         } else {
           setJarvisState('listening');
+        }
+      } else {
+        calling = false;
+        btn.textContent = 'Avvia Chiamata';
+        btn.classList.remove('active-call');
+        fetch('/chiamata/chiudi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => {});
+        if (recognition) { try { recognition.stop(); } catch (_) {} }
+        if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+        setJarvisState('idle');
+      }
+    }
+      
         }
       } else {
         calling = false;
