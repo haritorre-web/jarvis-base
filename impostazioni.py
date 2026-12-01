@@ -16,3 +16,13 @@ def _leggi_env():
     return valori
 
 env = _leggi_env()
+
+HOST = "0.0.0.0"
+PORTA = int(env.get("PORT", 8080))
+
+def nome_utente():
+    return env.get("NOME_UTENTE", "Signore")
+
+def titolo():
+    return env.get("TITOLO_UTENTE", "Signore")
+    
