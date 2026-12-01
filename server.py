@@ -18,7 +18,7 @@ from pathlib import Path
 from apscheduler.schedulers.background import BackgroundScheduler
 
 import cervello
-import conversazione
+import converzazione as conversazione
 import shorts_creator
 import voce_locale
 import youtube_manager
