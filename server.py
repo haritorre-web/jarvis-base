@@ -1,3 +1,5 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 """Jarvis 1.0 Base – il server: cervello, voce, posta, Telegram, Shorts, YouTube e la pagina web."""
 import atexit
 import base64
