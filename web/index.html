@@ -3,721 +3,351 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS — Assistente Personale</title>
-  <link rel="manifest" href="/manifest.json" />
+  <title>J.A.R.V.I.S. — 2DHistory</title>
   <style>
-    :root {
-      --bg-deep: #020713;
-      --bg-mid: #061938;
-      --blue-core: #00d4ff;
-      --blue-glow: #1d8cf8;
-      --blue-soft: rgba(0, 212, 255, 0.16);
-      --glass: rgba(6, 23, 54, 0.68);
-      --border: rgba(56, 189, 248, 0.28);
-      --text: #e6f4ff;
-      --muted: #8ab4d8;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      background: radial-gradient(circle at center, #080d16 0%, #020408 75%, #000 100%);
+      color: #d8e8ff;
+      font-family: 'Segoe UI', Roboto, monospace, sans-serif;
       min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      background: radial-gradient(circle at 50% 22%, #0b2f66 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Sfondo blu animato */
-    .ambient-grid {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 212, 255, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 212, 255, 0.06) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(circle at 50% 35%, black 25%, transparent 82%);
-      animation: gridDrift 18s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .ambient-glow {
-      position: fixed;
-      width: 620px;
-      height: 620px;
-      left: 50%;
-      top: 18%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 212, 255, 0.24) 0%, rgba(29, 140, 248, 0.08) 45%, transparent 72%);
-      filter: blur(22px);
-      animation: pulseGlow 5s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes gridDrift {
-      0% { transform: translate(0, 0); }
-      100% { transform: translate(48px, 48px); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.8; }
-      50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
-    }
-
-    @keyframes ringSpin {
-      0% { transform: translate(-50%, -50%) rotate(0deg); }
-      100% { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-
-    @keyframes coreBreath {
-      0%, 100% { box-shadow: 0 0 28px rgba(0, 212, 255, 0.45), inset 0 0 24px rgba(0, 212, 255, 0.35); }
-      50% { box-shadow: 0 0 54px rgba(0, 212, 255, 0.85), inset 0 0 36px rgba(56, 189, 248, 0.65); }
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 28px 18px 64px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
     }
-
-    header {
+    .topbar {
+      width: 100%;
+      max-width: 540px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      letter-spacing: 3px;
+      font-size: 13px;
+      color: #5bc0ff;
+      border-bottom: 1px solid rgba(91, 192, 255, 0.2);
+      padding-bottom: 10px;
     }
-
-    .brand {
-      letter-spacing: 0.28em;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--blue-core);
-      text-shadow: 0 0 16px rgba(0, 212, 255, 0.5);
-    }
-
-    .status-pill {
-      padding: 6px 14px;
+    .badge {
+      padding: 4px 12px;
       border-radius: 999px;
-      background: var(--blue-soft);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      color: var(--text);
+      font-size: 11px;
+      letter-spacing: 1px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
     }
-
-    /* Nucleo blu centrale */
-    .core-stage {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 22px 0 8px;
+    .globe-wrap {
       position: relative;
-    }
-
-    .orb-wrap {
-      position: relative;
-      width: 176px;
-      height: 176px;
+      width: 290px;
+      height: 290px;
+      margin: 14px 0 6px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-
-    .orb-ring {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 168px;
-      height: 168px;
-      border-radius: 50%;
-      border: 2px dashed rgba(0, 212, 255, 0.45);
-      animation: ringSpin 14s linear infinite;
+    canvas#jarvisGlobe {
+      width: 290px;
+      height: 290px;
     }
-
-    .orb-ring.inner {
-      width: 138px;
-      height: 138px;
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      animation: ringSpin 9s linear reverse infinite;
-    }
-
-    .orb-core {
-      width: 106px;
-      height: 106px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 28%, #7be8ff 0%, #0ea5e9 45%, #062554 100%);
-      animation: coreBreath 3.4s ease-in-out infinite;
-      cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s ease;
-    }
-
-    .orb-core.calling {
-      background: radial-gradient(circle at 32% 28%, #a5f3fc 0%, #00d4ff 52%, #075985 100%);
-      transform: scale(1.08);
-    }
-
-    .mode-label {
-      margin-top: 14px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-align: center;
-    }
-
-    .panel {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
-    }
-
-    .panel h2 {
-      font-size: 0.92rem;
+    .state-label {
+      font-size: 11px;
+      letter-spacing: 3px;
       text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--blue-core);
-      margin-bottom: 12px;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+      transition: color 0.3s;
     }
-
-    .controls-row {
+    .controls {
       display: flex;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      justify-content: center;
+      margin-bottom: 16px;
+      width: 100%;
+      max-width: 540px;
     }
-
     button {
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.24), rgba(29, 140, 248, 0.24));
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.92rem;
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(91, 192, 255, 0.45);
+      background: rgba(12, 26, 46, 0.85);
+      color: #e0f2fe;
       font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+      transition: all 0.2s;
     }
-
-    button:hover {
-      background: linear-gradient(135deg, rgba(0, 212, 255, 0.38), rgba(29, 140, 248, 0.38));
-      box-shadow: 0 0 18px rgba(0, 212, 255, 0.28);
-      transform: translateY(-1px);
-    }
-
     button.primary {
-      background: linear-gradient(135deg, #0284c7, #00d4ff);
-      color: #021124;
-      border-color: rgba(186, 230, 253, 0.7);
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
     }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.22);
-      border-color: rgba(248, 113, 113, 0.5);
-      color: #fecaca;
+    button.active-call {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      border-color: #fbbf24;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.5);
     }
-
+    .panel {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(8, 16, 28, 0.85);
+      border: 1px solid rgba(91, 192, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #5bc0ff;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
     .input-row {
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-
     input[type="text"] {
       flex: 1;
-      background: rgba(2, 11, 28, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: var(--text);
-      font-size: 0.95rem;
+      background: rgba(3, 8, 16, 0.9);
+      border: 1px solid rgba(91, 192, 255, 0.3);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
       outline: none;
     }
-
-    input[type="text"]:focus {
-      border-color: var(--blue-core);
-      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.18);
+    .log-box {
+      background: rgba(2, 6, 12, 0.9);
+      border: 1px solid rgba(91, 192, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 54px;
+      max-height: 150px;
+      overflow-y: auto;
+      color: #cbd5e1;
     }
-
-    .reply-box {
-      margin-top: 12px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: rgba(2, 12, 30, 0.58);
-      border: 1px solid rgba(56, 189, 248, 0.16);
-      line-height: 1.5;
-      min-height: 48px;
-      white-space: pre-wrap;
-    }
-
-    .video-grid {
-      display: grid;
-      grid-template-columns: minmax(220px, 300px) 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 700px) {
-      .video-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
     video {
       width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 440px;
-      background: #01050e;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      object-fit: cover;
-    }
-
-    .meta-line {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 8px;
-    }
-
-    .report-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 600px) {
-      .report-stats {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .stat-card {
-      background: rgba(2, 12, 30, 0.6);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-num {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--blue-core);
-    }
-
-    .stat-lbl {
-      font-size: 0.78rem;
-      color: var(--muted);
+      max-height: 360px;
+      border-radius: 10px;
+      background: #000;
+      border: 1px solid rgba(91, 192, 255, 0.25);
+      margin-top: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="ambient-grid"></div>
-  <div class="ambient-glow"></div>
+  <div class="topbar">
+    <span>J.A.R.V.I.S. // HUD</span>
+    <span class="badge" id="statusBadge">A RIPOSO</span>
+  </div>
 
-  <div class="container">
-    <header>
-      <div class="brand">J.A.R.V.I.S.</div>
-      <div class="status-pill" id="statusPill">Stato: In attesa</div>
-    </header>
+  <div class="globe-wrap">
+    <canvas id="jarvisGlobe" width="580" height="580"></canvas>
+  </div>
+  <div class="state-label" id="stateLabel">SISTEMA ONLINE — BLU: RIPOSO</div>
 
-    <section class="core-stage">
-      <div class="orb-wrap">
-        <div class="orb-ring"></div>
-        <div class="orb-ring inner"></div>
-        <div class="orb-core" id="orbCore" title="Modalità Chiamata"></div>
-      </div>
-      <div class="mode-label" id="modeLabel">MODALITÀ STANDARD — MICROFONO IN RIPOSO</div>
+  <div class="controls">
+    <button class="primary" id="callBtn" onclick="toggleCall()">Avvia Chiamata</button>
+    <button onclick="sendQuick('Crea nuovo Short')">Crea nuovo Short</button>
+  </div>
 
-      <div class="controls-row">
-        <button class="primary" id="btnStartCall">Avvia Chiamata</button>
-        <button class="danger" id="btnEndCall" style="display:none;">Chiudi Chiamata</button>
-        <button id="btnCreateShort">Crea nuovo Short</button>
-        <button id="btnConfirmPublish" style="display:none;">Confermo pubblicazione</button>
-      </div>
-    </section>
+  <div class="panel">
+    <div class="panel-title">Comando & Conversazione</div>
+    <div class="input-row">
+      <input type="text" id="cmdInput" placeholder="Scrivi o parla (es. 'Va bene')" onkeydown="if(event.key==='Enter') sendCmd()" />
+      <button style="flex:0 0 84px" class="primary" onclick="sendCmd()">Invia</button>
+    </div>
+    <div class="log-box" id="logBox">Salve Signore. Sistemi operativi al 100%.</div>
+  </div>
 
-    <section class="panel">
-      <h2>Comando & Conversazione</h2>
-      <form class="input-row" id="cmdForm">
-        <input
-          type="text"
-          id="cmdInput"
-          placeholder="Scrivi un comando (es. 'Crea nuovo Short', 'confermo', 'bene' o 'Grazie Jarvis, chiudi pure')..."
-          autocomplete="off"
-        />
-        <button type="submit" class="primary">Invia</button>
-      </form>
-      <div class="reply-box" id="replyBox">Pronto al servizio.</div>
-    </section>
-
-    <section class="panel">
-      <h2>Anteprima Short & Report YouTube</h2>
-      <div class="video-grid">
-        <video id="shortPlayer" controls playsinline preload="metadata"></video>
-        <div>
-          <div class="meta-line" id="shortMeta">Nessuno Short generato al momento.</div>
-          <div class="meta-line" id="shortConfirmHint"></div>
-          <div class="report-stats" id="reportStats">
-            <div class="stat-card"><div class="stat-num" id="repViews">0</div><div class="stat-lbl">Visualizzazioni</div></div>
-            <div class="stat-card"><div class="stat-num" id="repLikes">0</div><div class="stat-lbl">Like</div></div>
-            <div class="stat-card"><div class="stat-num" id="repComments">0</div><div class="stat-lbl">Commenti</div></div>
-            <div class="stat-card"><div class="stat-num" id="repReplies">0</div><div class="stat-lbl">Risposte</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
+  <div class="panel">
+    <div class="panel-title">Anteprima Short & Report YouTube</div>
+    <video id="previewVideo" src="/short_preview" controls playsinline></video>
   </div>
 
   <script>
-    const CALL_OPEN_TEXT = "Salve Signore.";
-    const CALL_CLOSE_TEXT = "Grazie Jarvis, chiudi pure";
+    const canvas = document.getElementById('jarvisGlobe');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height, CX = W / 2, CY = H / 2;
 
-    const statusPill = document.getElementById("statusPill");
-    const orbCore = document.getElementById("orbCore");
-    const modeLabel = document.getElementById("modeLabel");
-    const btnStartCall = document.getElementById("btnStartCall");
-    const btnEndCall = document.getElementById("btnEndCall");
-    const btnCreateShort = document.getElementById("btnCreateShort");
-    const btnConfirmPublish = document.getElementById("btnConfirmPublish");
-    const cmdForm = document.getElementById("cmdForm");
-    const cmdInput = document.getElementById("cmdInput");
-    const replyBox = document.getElementById("replyBox");
-    const shortPlayer = document.getElementById("shortPlayer");
-    const shortMeta = document.getElementById("shortMeta");
-    const shortConfirmHint = document.getElementById("shortConfirmHint");
+    let mode = 'idle';
+    let t = 0;
 
-    let callActive = false;
-    let isSpeaking = false;
-    let recognition = null;
-    let currentAudio = null;
+    const palettes = {
+      idle: { core: '#60a5fa', mid: '#2563eb', glow: 'rgba(56, 189, 248, 0.32)', ring: 'rgba(96, 165, 250, 0.45)', scale: 1.0 },
+      listening: { core: '#fde047', mid: '#eab308', glow: 'rgba(250, 204, 21, 0.38)', ring: 'rgba(253, 224, 71, 0.55)', scale: 1.06 },
+      speaking: { core: '#fdba74', mid: '#f97316', glow: 'rgba(249, 115, 22, 0.48)', ring: 'rgba(251, 146, 60, 0.65)', scale: 1.16 }
+    };
 
-    function speakItalian(text, onDone) {
-      if (!text) {
-        if (onDone) onDone();
-        return;
+    const particles = Array.from({ length: 170 }, (_, i) => ({
+      theta: Math.acos(1 - 2 * (i + 0.5) / 170),
+      phi: Math.PI * (1 + Math.sqrt(5)) * i,
+      r: 82 + (i % 5) * 4
+    }));
+
+    function setJarvisState(newMode, text) {
+      mode = newMode;
+      const badge = document.getElementById('statusBadge');
+      const label = document.getElementById('stateLabel');
+      if (newMode === 'idle') {
+        badge.textContent = 'A RIPOSO';
+        label.textContent = text || 'SISTEMA ONLINE — BLU: RIPOSO';
+        label.style.color = '#7dd3fc';
+      } else if (newMode === 'listening') {
+        badge.textContent = 'IN ASCOLTO';
+        label.textContent = text || 'MICROFONO ATTIVO — ORO: ASCOLTO';
+        label.style.color = '#fde047';
+      } else {
+        badge.textContent = 'PARLA';
+        label.textContent = text || 'RISPOSTA VOCALE — ARANCIO: PARLA';
+        label.style.color = '#fb923c';
       }
-      isSpeaking = true;
-      if (recognition) {
-        try { recognition.stop(); } catch (_) {}
-      }
-
-      if (currentAudio) {
-        try { currentAudio.pause(); } catch (_) {}
-        currentAudio = null;
-      }
-
-      fetch("/tts_stream", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ testo: text })
-      })
-        .then(res => {
-          if (!res.ok) throw new Error("TTS stream unavailable");
-          return res.arrayBuffer();
-        })
-        .then(buf => {
-          if (!buf || buf.byteLength < 100) throw new Error("Empty audio");
-          const wavHeader = new ArrayBuffer(44 + buf.byteLength);
-          const view = new DataView(wavHeader);
-          const writeStr = (off, str) => {
-            for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
-          };
-          writeStr(0, "RIFF");
-          view.setUint32(4, 36 + buf.byteLength, true);
-          writeStr(8, "WAVE");
-          writeStr(12, "fmt ");
-          view.setUint32(16, 16, true);
-          view.setUint16(20, 1, true);
-          view.setUint16(22, 1, true);
-          view.setUint32(24, 24000, true);
-          view.setUint32(28, 48000, true);
-          view.setUint16(32, 2, true);
-          view.setUint16(34, 16, true);
-          writeStr(36, "data");
-          view.setUint32(40, buf.byteLength, true);
-          new Uint8Array(wavHeader, 44).set(new Uint8Array(buf));
-
-          const blob = new Blob([wavHeader], { type: "audio/wav" });
-          const url = URL.createObjectURL(blob);
-          const audio = new Audio(url);
-          currentAudio = audio;
-          audio.onended = () => {
-            URL.revokeObjectURL(url);
-            currentAudio = null;
-            isSpeaking = false;
-            if (callActive && !isSpeaking) startContinuousMic();
-            if (onDone) onDone();
-          };
-          audio.onerror = () => {
-            URL.revokeObjectURL(url);
-            currentAudio = null;
-            fallbackBrowserTTS(text, onDone);
-          };
-          audio.play().catch(() => fallbackBrowserTTS(text, onDone));
-        })
-        .catch(() => fallbackBrowserTTS(text, onDone));
     }
 
-    function fallbackBrowserTTS(text, onDone) {
-      if (!("speechSynthesis" in window)) {
-        isSpeaking = false;
-        if (callActive) startContinuousMic();
-        if (onDone) onDone();
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "it-IT";
-      utter.onend = () => {
-        isSpeaking = false;
-        if (callActive) startContinuousMic();
-        if (onDone) onDone();
-      };
-      utter.onerror = () => {
-        isSpeaking = false;
-        if (callActive) startContinuousMic();
-        if (onDone) onDone();
-      };
-      window.speechSynthesis.speak(utter);
-    }
+    function drawGlobe() {
+      ctx.clearRect(0, 0, W, H);
+      const p = palettes[mode];
+      const pulse = mode === 'speaking' ? Math.sin(t * 7) * 10 : Math.sin(t * 2.2) * 3;
+      const baseR = 95 * p.scale + pulse;
 
-    function startContinuousMic() {
-      if (!callActive || isSpeaking) return;
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        modeLabel.textContent = "CHIAMATA ATTIVA — RICONOSCIMENTO VOCALE NON SUPPORTATO DAL BROWSER";
-        return;
-      }
+      const grad = ctx.createRadialGradient(CX, CY, 10, CX, CY, baseR * 1.9);
+      grad.addColorStop(0, p.core);
+      grad.addColorStop(0.35, p.mid);
+      grad.addColorStop(0.7, p.glow);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(CX, CY, baseR * 1.9, 0, Math.PI * 2);
+      ctx.fill();
 
-      if (!recognition) {
-        recognition = new SpeechRec();
-        recognition.lang = "it-IT";
-        recognition.continuous = false;
-        recognition.interimResults = false;
-
-        recognition.onresult = (event) => {
-          const transcript = event.results[event.results.length - 1][0].transcript.trim();
-          if (transcript) {
-            handleCallUtterance(transcript);
-          }
-        };
-
-        recognition.onend = () => {
-          if (callActive && !isSpeaking) {
-            setTimeout(() => {
-              if (callActive && !isSpeaking) {
-                try { recognition.start(); } catch (_) {}
-              }
-            }, 220);
-          }
-        };
-
-        recognition.onerror = () => {
-          if (callActive && !isSpeaking) {
-            setTimeout(() => {
-              if (callActive && !isSpeaking) {
-                try { recognition.start(); } catch (_) {}
-              }
-            }, 600);
-          }
-        };
-      }
-
-      modeLabel.textContent = "MODALITÀ CHIAMATA — IN ASCOLTO CONTINUO";
-      try {
-        recognition.start();
-      } catch (_) {}
-    }
-
-    async function startCallMode() {
-      callActive = true;
-      orbCore.classList.add("calling");
-      btnStartCall.style.display = "none";
-      btnEndCall.style.display = "inline-block";
-      statusPill.textContent = "Stato: In chiamata";
-      modeLabel.textContent = "MODALITÀ CHIAMATA — JARVIS PARLA PER PRIMO";
-
-      try {
-        await fetch("/chiamata/avvia", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: "{}"
-        });
-      } catch (_) {}
-
-      replyBox.textContent = CALL_OPEN_TEXT;
-      speakItalian(CALL_OPEN_TEXT, () => {
-        if (callActive) startContinuousMic();
+      [145, 182, 222, 255].forEach((radius, idx) => {
+        ctx.save();
+        ctx.translate(CX, CY);
+        ctx.rotate(t * (idx % 2 === 0 ? 0.35 : -0.25) + idx);
+        ctx.strokeStyle = p.ring;
+        ctx.lineWidth = idx === 1 ? 2.2 : 1.2;
+        ctx.setLineDash(idx % 2 === 0 ? [28, 14, 6, 14] : [60, 22]);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * (mode === 'speaking' ? 1.05 : 1), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       });
+
+      particles.forEach(pt => {
+        const phi = pt.phi + t * (mode === 'speaking' ? 1.2 : 0.45);
+        const r = pt.r * p.scale + pulse * 0.5;
+        const x = r * Math.sin(pt.theta) * Math.cos(phi);
+        const y = r * Math.cos(pt.theta);
+        const z = r * Math.sin(pt.theta) * Math.sin(phi);
+        const alpha = (z + r) / (2 * r) * 0.85 + 0.15;
+        ctx.fillStyle = p.core;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(CX + x, CY + y, z > 0 ? 2.6 : 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      t += 0.025;
+      requestAnimationFrame(drawGlobe);
+    }
+    drawGlobe();
+
+    let calling = false;
+    let recognition = null;
+
+    function logMsg(who, text) {
+      const box = document.getElementById('logBox');
+      box.innerHTML = `<strong>${who}:</strong> ${text}`;
     }
 
-    async function endCallMode(sayGoodbye = true) {
-      callActive = false;
-      orbCore.classList.remove("calling");
-      btnStartCall.style.display = "inline-block";
-      btnEndCall.style.display = "none";
-      statusPill.textContent = "Stato: Riposo";
-      modeLabel.textContent = "MODALITÀ STANDARD — MICROFONO IN RIPOSO";
-
-      if (recognition) {
-        try { recognition.stop(); } catch (_) {}
-      }
-
+    async function sendTextToJarvis(text) {
+      logMsg('Tu', text);
+      setJarvisState('speaking', 'ELABORAZIONE RISPOSTA...');
       try {
-        await fetch("/chiamata/chiudi", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: "{}"
-        });
-      } catch (_) {}
-
-      if (sayGoodbye) {
-        replyBox.textContent = CALL_CLOSE_TEXT;
-        speakItalian(CALL_CLOSE_TEXT);
-      }
-    }
-
-    async function handleCallUtterance(text) {
-      replyBox.textContent = `Tu: ${text}\nJarvis: elaborazione...`;
-      try {
-        const res = await fetch("/chiamata/turno", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ testo: text })
-        });
-        const data = await res.json();
-        const reply = data.reply || "";
-        replyBox.textContent = reply;
-
-        if (data.report) updateReportUI(data.report);
-
-        if (data.close_call) {
-          callActive = false;
-          orbCore.classList.remove("calling");
-          btnStartCall.style.display = "inline-block";
-          btnEndCall.style.display = "none";
-          statusPill.textContent = "Stato: Riposo";
-          modeLabel.textContent = "CHIAMATA CHIUSA";
-          speakItalian(reply);
-        } else {
-          speakItalian(reply, () => {
-            if (callActive) startContinuousMic();
-          });
-        }
-      } catch (_) {
-        replyBox.textContent = "Errore durante la chiamata.";
-        if (callActive) startContinuousMic();
-      }
-    }
-
-    async function sendCommandText(text) {
-      const clean = (text || "").trim();
-      if (!clean) return;
-
-      if (callActive) {
-        await handleCallUtterance(clean);
-        return;
-      }
-
-      statusPill.textContent = "Stato: Elaborazione...";
-      replyBox.textContent = "Elaborazione in corso...";
-
-      try {
-        const res = await fetch("/chiedi", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messaggio: clean })
+        const res = await fetch('/api/comando', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ testo: text, messaggio: text })
         });
         const data = await res.json();
-        const risposta = data.risposta || "Nessuna risposta.";
-        replyBox.textContent = risposta;
-        statusPill.textContent = "Stato: Pronto";
-        await refreshStatusAndShort();
-        speakItalian(risposta);
-      } catch (_) {
-        replyBox.textContent = "Errore di comunicazione con il server.";
-        statusPill.textContent = "Stato: Errore";
+        const reply = data.risposta || data.reply || data.messaggio || 'Comando eseguito, Signore.';
+        logMsg('Jarvis', reply);
+        const vid = document.getElementById('previewVideo');
+        vid.src = (data.video_url || '/short_preview') + '?t=' + Date.now();
+        speakReply(reply);
+      } catch (e) {
+        logMsg('Jarvis', 'Errore di connessione con il nucleo, Signore.');
+        setJarvisState(calling ? 'listening' : 'idle');
       }
     }
 
-    function updateReportUI(rep) {
-      if (!rep) return;
-      document.getElementById("repViews").textContent = rep.views ?? 0;
-      document.getElementById("repLikes").textContent = rep.likes ?? 0;
-      document.getElementById("repComments").textContent = rep.comments ?? 0;
-      document.getElementById("repReplies").textContent = rep.replies_sent ?? 0;
+    function speakReply(text) {
+      setJarvisState('speaking');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'it-IT';
+        u.pitch = 0.85;
+        u.rate = 1.02;
+        u.onend = () => setJarvisState(calling ? 'listening' : 'idle');
+        window.speechSynthesis.speak(u);
+      } else {
+        setTimeout(() => setJarvisState(calling ? 'listening' : 'idle'), 2500);
+      }
     }
 
-    async function refreshStatusAndShort() {
-      try {
-        const res = await fetch("/stato");
-        if (!res.ok) return;
-        const st = await res.json();
-        updateReportUI(st.report);
+    function sendCmd() {
+      const inp = document.getElementById('cmdInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      sendTextToJarvis(val);
+    }
 
-        const shortInfo = st.short || {};
-        const shortState = st.short_stato || {};
+    function sendQuick(cmd) {
+      sendTextToJarvis(cmd);
+    }
 
-        if (shortInfo.video_url) {
-          const desiredSrc = `${shortInfo.video_url}?t=${encodeURIComponent(shortInfo.created_at || "")}`;
-          if (!shortPlayer.src.endsWith(desiredSrc)) {
-            shortPlayer.src = desiredSrc;
-          }
-          shortMeta.textContent = `${shortInfo.title || "Short"} (${shortInfo.duration || 0}s) — Creato: ${shortInfo.created_at || ""}`;
-        }
-
-        if (shortState.in_creazione) {
-          shortConfirmHint.textContent = "Generazione video 1080x1920 in corso...";
-          btnConfirmPublish.style.display = "none";
-        } else if (shortState.in_pubblicazione) {
-          shortConfirmHint.textContent = "Caricamento su YouTube in corso...";
-          btnConfirmPublish.style.display = "none";
-        } else if (shortState.attesa_conferma || shortInfo.status === "ready_for_confirmation") {
-          shortConfirmHint.textContent = "In attesa di conferma: dì o scrivi 'confermo' o 'bene' per pubblicare su YouTube.";
-          btnConfirmPublish.style.display = "inline-block";
+    function toggleCall() {
+      const btn = document.getElementById('callBtn');
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!calling) {
+        calling = true;
+        btn.textContent = 'Termina Chiamata';
+        btn.classList.add('active-call');
+        speakReply('Salve Signore. La ascolto.');
+        if (SR) {
+          recognition = new SR();
+          recognition.lang = 'it-IT';
+          recognition.continuous = true;
+          recognition.interimResults = false;
+          recognition.onstart = () => { if (mode !== 'speaking') setJarvisState('listening'); };
+          recognition.onresult = (e) => {
+            const said = e.results[e.results.length - 1][0].transcript.trim();
+            if (said) sendTextToJarvis(said);
+          };
+          recognition.onend = () => { if (calling) try { recognition.start(); } catch (_) {} };
+          recognition.start();
         } else {
-          shortConfirmHint.textContent = "";
-          btnConfirmPublish.style.display = "none";
+          setJarvisState('listening');
         }
-      } catch (_) {}
+      } else {
+        calling = false;
+        btn.textContent = 'Avvia Chiamata';
+        btn.classList.remove('active-call');
+        if (recognition) { try { recognition.stop(); } catch (_) {} }
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        setJarvisState('idle');
+      }
     }
-
-    btnStartCall.addEventListener("click", startCallMode);
-    orbCore.addEventListener("click", () => {
-      if (!callActive) startCallMode();
-      else endCallMode(true);
-    });
-    btnEndCall.addEventListener("click", () => endCallMode(true));
-
-    btnCreateShort.addEventListener("click", () => sendCommandText("Crea nuovo Short"));
-    btnConfirmPublish.addEventListener("click", () => sendCommandText("confermo"));
-
-    cmdForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = cmdInput.value;
-      cmdInput.value = "";
-      sendCommandText(val);
-    });
-
-    refreshStatusAndShort();
-    setInterval(refreshStatusAndShort, 8000);
   </script>
 </body>
 </html>
