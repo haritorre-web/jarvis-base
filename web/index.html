@@ -3,97 +3,146 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>J.A.R.V.I.S. — 2DHistory</title>
+  <title>J.A.R.V.I.S. // HUD</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at center, #080d16 0%, #020408 75%, #000 100%);
-      color: #d8e8ff;
+      background: radial-gradient(circle at 50% 35%, #161108 0%, #070604 65%, #000000 100%);
+      color: #fde68a;
       font-family: 'Segoe UI', Roboto, monospace, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: 14px;
       overflow-x: hidden;
     }
     .topbar {
       width: 100%;
-      max-width: 540px;
+      max-width: 920px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       letter-spacing: 3px;
       font-size: 13px;
-      color: #5bc0ff;
-      border-bottom: 1px solid rgba(91, 192, 255, 0.2);
+      color: #fbbf24;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
       padding-bottom: 10px;
     }
     .badge {
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 11px;
-      letter-spacing: 1px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
+      letter-spacing: 1.5px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fcd34d;
+    }
+    .hud-main {
+      width: 100%;
+      max-width: 920px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    @media (min-width: 760px) {
+      .hud-main {
+        grid-template-columns: 220px 1fr 220px;
+      }
+    }
+    .side-telemetry {
+      background: rgba(18, 14, 7, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+    }
+    .tele-row { margin-bottom: 10px; }
+    .tele-row:last-child { margin-bottom: 0; }
+    .tele-label {
+      display: flex;
+      justify-content: space-between;
+      color: #fcd34d;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308);
+      border-radius: 4px;
+    }
+    .status-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      font-weight: 700;
     }
     .globe-wrap {
-      position: relative;
-      width: 290px;
-      height: 290px;
-      margin: 14px 0 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
     canvas#jarvisGlobe {
-      width: 290px;
-      height: 290px;
+      width: 310px;
+      height: 310px;
     }
     .state-label {
       font-size: 11px;
-      letter-spacing: 3px;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      color: #7dd3fc;
-      margin-bottom: 14px;
-      transition: color 0.3s;
+      color: #fbbf24;
+      margin-top: 4px;
+      text-align: center;
     }
     .controls {
       display: flex;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       width: 100%;
-      max-width: 540px;
+      max-width: 920px;
     }
     button {
       flex: 1;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(91, 192, 255, 0.45);
-      background: rgba(12, 26, 46, 0.85);
-      color: #e0f2fe;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(24, 18, 8, 0.9);
+      color: #fef3c7;
       font-weight: 600;
       font-size: 14px;
       cursor: pointer;
       transition: all 0.2s;
     }
     button.primary {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      border-color: #38bdf8;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
-    }
-    button.active-call {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       border-color: #fbbf24;
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.5);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+    }
+    button.active-call {
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      border-color: #fca5a5;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
     }
     .panel {
       width: 100%;
-      max-width: 540px;
-      background: rgba(8, 16, 28, 0.85);
-      border: 1px solid rgba(91, 192, 255, 0.22);
+      max-width: 920px;
+      background: rgba(14, 11, 6, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.24);
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 14px;
@@ -101,7 +150,7 @@
     .panel-title {
       font-size: 11px;
       letter-spacing: 2px;
-      color: #5bc0ff;
+      color: #fbbf24;
       margin-bottom: 10px;
       text-transform: uppercase;
     }
@@ -112,8 +161,8 @@
     }
     input[type="text"] {
       flex: 1;
-      background: rgba(3, 8, 16, 0.9);
-      border: 1px solid rgba(91, 192, 255, 0.3);
+      background: rgba(5, 4, 2, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.35);
       border-radius: 8px;
       padding: 10px 12px;
       color: #fff;
@@ -121,8 +170,8 @@
       outline: none;
     }
     .log-box {
-      background: rgba(2, 6, 12, 0.9);
-      border: 1px solid rgba(91, 192, 255, 0.15);
+      background: rgba(4, 3, 2, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.18);
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 14px;
@@ -130,28 +179,52 @@
       min-height: 54px;
       max-height: 150px;
       overflow-y: auto;
-      color: #cbd5e1;
+      color: #fde68a;
     }
     video {
       width: 100%;
-      max-height: 360px;
+      max-height: 380px;
       border-radius: 10px;
       background: #000;
-      border: 1px solid rgba(91, 192, 255, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.3);
       margin-top: 6px;
     }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <span>J.A.R.V.I.S. // HUD</span>
-    <span class="badge" id="statusBadge">A RIPOSO</span>
+    <span>J.A.R.V.I.S. // STARK HUD</span>
+    <span class="badge" id="statusBadge">ATTIVO</span>
   </div>
 
-  <div class="globe-wrap">
-    <canvas id="jarvisGlobe" width="580" height="580"></canvas>
+  <div class="hud-main">
+    <div class="side-telemetry">
+      <div class="tele-row">
+        <div class="tele-label"><span>NUCLEO AI</span><span>100%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div>
+      </div>
+      <div class="tele-row">
+        <div class="tele-label"><span>CANALE</span><span>2DHISTORY</span></div>
+        <span class="status-pill">ATTIVO</span>
+      </div>
+    </div>
+
+    <div class="globe-wrap">
+      <canvas id="jarvisGlobe" width="620" height="620"></canvas>
+      <div class="state-label" id="stateLabel">NUCLEO ARANCIO // PRONTO</div>
+    </div>
+
+    <div class="side-telemetry">
+      <div class="tele-row">
+        <div class="tele-label"><span>MODULI</span><span>OK</span></div>
+        <div style="color:#d6d3d1; line-height:1.5; margin-top:4px;">
+          • Sintesi Vocale<br/>
+          • Shorts 1080×1920<br/>
+          • YouTube API
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="state-label" id="stateLabel">SISTEMA ONLINE — BLU: RIPOSO</div>
 
   <div class="controls">
     <button class="primary" id="callBtn" onclick="toggleCall()">Avvia Chiamata</button>
@@ -164,7 +237,7 @@
       <input type="text" id="cmdInput" placeholder="Scrivi o parla (es. 'Va bene')" onkeydown="if(event.key==='Enter') sendCmd()" />
       <button style="flex:0 0 84px" class="primary" onclick="sendCmd()">Invia</button>
     </div>
-    <div class="log-box" id="logBox">Salve Signore. Sistemi operativi al 100%.</div>
+    <div class="log-box" id="logBox">Salve Signore. Tutti i sistemi sono attivi.</div>
   </div>
 
   <div class="panel">
@@ -180,16 +253,17 @@
     let mode = 'idle';
     let t = 0;
 
+    // Colori Stark HUD: Arancio/Oro caldi anche a riposo, più intensi in ascolto e voce
     const palettes = {
-      idle: { core: '#60a5fa', mid: '#2563eb', glow: 'rgba(56, 189, 248, 0.32)', ring: 'rgba(96, 165, 250, 0.45)', scale: 1.0 },
-      listening: { core: '#fde047', mid: '#eab308', glow: 'rgba(250, 204, 21, 0.38)', ring: 'rgba(253, 224, 71, 0.55)', scale: 1.06 },
-      speaking: { core: '#fdba74', mid: '#f97316', glow: 'rgba(249, 115, 22, 0.48)', ring: 'rgba(251, 146, 60, 0.65)', scale: 1.16 }
+      idle: { core: '#fffbeb', inner: '#fbbf24', mid: '#f59e0b', glow: 'rgba(245, 158, 11, 0.36)', ring: 'rgba(251, 191, 36, 0.55)', scale: 1.0 },
+      listening: { core: '#fef08a', inner: '#facc15', mid: '#eab308', glow: 'rgba(250, 204, 21, 0.45)', ring: 'rgba(253, 224, 71, 0.72)', scale: 1.07 },
+      speaking: { core: '#ffedd5', inner: '#fb923c', mid: '#ea580c', glow: 'rgba(249, 115, 22, 0.56)', ring: 'rgba(251, 146, 60, 0.82)', scale: 1.16 }
     };
 
-    const particles = Array.from({ length: 170 }, (_, i) => ({
-      theta: Math.acos(1 - 2 * (i + 0.5) / 170),
+    const particles = Array.from({ length: 190 }, (_, i) => ({
+      theta: Math.acos(1 - 2 * (i + 0.5) / 190),
       phi: Math.PI * (1 + Math.sqrt(5)) * i,
-      r: 82 + (i % 5) * 4
+      r: 76 + (i % 6) * 4
     }));
 
     function setJarvisState(newMode, text) {
@@ -197,52 +271,60 @@
       const badge = document.getElementById('statusBadge');
       const label = document.getElementById('stateLabel');
       if (newMode === 'idle') {
-        badge.textContent = 'A RIPOSO';
-        label.textContent = text || 'SISTEMA ONLINE — BLU: RIPOSO';
-        label.style.color = '#7dd3fc';
+        badge.textContent = 'ATTIVO';
+        label.textContent = text || 'NUCLEO ARANCIO // PRONTO';
       } else if (newMode === 'listening') {
         badge.textContent = 'IN ASCOLTO';
-        label.textContent = text || 'MICROFONO ATTIVO — ORO: ASCOLTO';
-        label.style.color = '#fde047';
+        label.textContent = text || 'MICROFONO ATTIVO // IN ASCOLTO';
       } else {
         badge.textContent = 'PARLA';
-        label.textContent = text || 'RISPOSTA VOCALE — ARANCIO: PARLA';
-        label.style.color = '#fb923c';
+        label.textContent = text || 'TRASMISSIONE VOCALE // ATTIVA';
       }
+    }
+
+    function drawOrbitalEllipse(rx, ry, tilt, rotSpeed, width, dash, color) {
+      ctx.save();
+      ctx.translate(CX, CY);
+      ctx.rotate(tilt + t * rotSpeed);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawGlobe() {
       ctx.clearRect(0, 0, W, H);
       const p = palettes[mode];
-      const pulse = mode === 'speaking' ? Math.sin(t * 7) * 10 : Math.sin(t * 2.2) * 3;
-      const baseR = 95 * p.scale + pulse;
+      const pulse = mode === 'speaking' ? Math.sin(t * 7.5) * 11 : Math.sin(t * 2.4) * 3.5;
+      const baseR = 92 * p.scale + pulse;
 
-      const grad = ctx.createRadialGradient(CX, CY, 10, CX, CY, baseR * 1.9);
+      // Bagliore solare centrale
+      const grad = ctx.createRadialGradient(CX, CY, 6, CX, CY, baseR * 2.1);
       grad.addColorStop(0, p.core);
-      grad.addColorStop(0.35, p.mid);
-      grad.addColorStop(0.7, p.glow);
+      grad.addColorStop(0.22, p.inner);
+      grad.addColorStop(0.52, p.mid);
+      grad.addColorStop(0.78, p.glow);
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(CX, CY, baseR * 1.9, 0, Math.PI * 2);
+      ctx.arc(CX, CY, baseR * 2.1, 0, Math.PI * 2);
       ctx.fill();
 
-      [145, 182, 222, 255].forEach((radius, idx) => {
-        ctx.save();
-        ctx.translate(CX, CY);
-        ctx.rotate(t * (idx % 2 === 0 ? 0.35 : -0.25) + idx);
-        ctx.strokeStyle = p.ring;
-        ctx.lineWidth = idx === 1 ? 2.2 : 1.2;
-        ctx.setLineDash(idx % 2 === 0 ? [28, 14, 6, 14] : [60, 22]);
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * (mode === 'speaking' ? 1.05 : 1), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      });
+      // Anelli giroscopici 3D inclinati
+      const s = mode === 'speaking' ? 1.08 : 1.0;
+      drawOrbitalEllipse(155 * s, 68 * s, 0.45, 0.35, 1.6, [18, 8], p.ring);
+      drawOrbitalEllipse(165 * s, 74 * s, -0.55, -0.28, 1.4, [30, 10, 4, 10], p.ring);
+      drawOrbitalEllipse(145 * s, 145 * s, 0, 0.18, 2.0, [45, 14], p.ring);
+      drawOrbitalEllipse(185 * s, 185 * s, 0.8, -0.15, 1.2, [10, 12], p.ring);
+      drawOrbitalEllipse(215 * s, 215 * s, 0, 0.1, 1.0, [60, 20, 6, 20], 'rgba(251, 191, 36, 0.28)');
 
+      // Particelle sferiche 3D rotanti
       particles.forEach(pt => {
-        const phi = pt.phi + t * (mode === 'speaking' ? 1.2 : 0.45);
-        const r = pt.r * p.scale + pulse * 0.5;
+            const phi = pt.phi + t * (mode === 'speaking' ? 1.3 : 0.5);
+        const r = pt.r * p.scale + pulse * 0.45;
         const x = r * Math.sin(pt.theta) * Math.cos(phi);
         const y = r * Math.cos(pt.theta);
         const z = r * Math.sin(pt.theta) * Math.sin(phi);
@@ -250,12 +332,12 @@
         ctx.fillStyle = p.core;
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        ctx.arc(CX + x, CY + y, z > 0 ? 2.6 : 1.5, 0, Math.PI * 2);
+        ctx.arc(CX + x, CY + y, z > 0 ? 2.6 : 1.4, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      t += 0.025;
+      t += 0.024;
       requestAnimationFrame(drawGlobe);
     }
     drawGlobe();
@@ -318,7 +400,7 @@
 
     function toggleCall() {
       const btn = document.getElementById('callBtn');
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!calling) {
         calling = true;
         btn.textContent = 'Termina Chiamata';
@@ -331,7 +413,7 @@
           recognition.interimResults = false;
           recognition.onstart = () => { if (mode !== 'speaking') setJarvisState('listening'); };
           recognition.onresult = (e) => {
-            const said = e.results[e.results.length - 1][0].transcript.trim();
+            const said = e.results[e.results.length - 1].transcript.trim();
             if (said) sendTextToJarvis(said);
           };
           recognition.onend = () => { if (calling) try { recognition.start(); } catch (_) {} };
@@ -351,3 +433,4 @@
   </script>
 </body>
 </html>
+
