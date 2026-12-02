@@ -845,8 +845,8 @@ class H(BaseHTTPRequestHandler):
             self._json({"error": "JSON non valido"}, 400)
             return
 
-        if percorso == "/chiedi":
-            messaggio = str(payload.get("messaggio", "")).strip()
+                if percorso in ("/chiedi", "/cervello"):
+            messaggio = str(payload.get("messaggio") or payload.get("domanda") or payload.get("testo") or "").strip()
             if not messaggio:
                 self._json({"error": "Messaggio vuoto"}, 400)
                 return
@@ -858,9 +858,11 @@ class H(BaseHTTPRequestHandler):
                     attesa_conf = _STATO_SHORT["attesa_conferma"]
                 self._json({
                     "risposta": risposta,
+                    "testo": risposta,
                     "attesa_conferma": attesa_conf,
-                    "short": shorts_creator.leggi_ultimo_short(),
+                    "short": shorts_creator.leggi_info_short()
                 })
+                
             finally:
                 imposta_interazione("riposo")
 
