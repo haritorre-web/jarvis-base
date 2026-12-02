@@ -593,7 +593,7 @@ cv.addEventListener('click',e=>{const n=vicino(e.clientX,e.clientY);if(n)apriNot
 cv.addEventListener('mousemove',e=>{cv.style.cursor=vicino(e.clientX,e.clientY)?'pointer':'default'});
 $('notaX').onclick=chiudiNota;
 addEventListener('keydown',e=>{if(e.key==='Escape')chiudiNota()});
-</script><div id="shortsHudBox" style="position:fixed;right:14px;bottom:14px;width:300px;max-width:92vw;background:rgba(12,9,5,0.92);border:1px solid rgba(251,191,36,0.45);border-radius:12px;padding:10px;z-index:9999;color:#fde68a;font-family:monospace;font-size:12px;box-shadow:0 0 20px rgba(0,0,0,0.7);">
+</s<div id="shortsHudBox" style="position:fixed;right:14px;bottom:14px;width:300px;max-width:92vw;background:rgba(12,9,5,0.92);border:1px solid rgba(251,191,36,0.45);border-radius:12px;padding:10px;z-index:9999;color:#fde68a;font-family:monospace;font-size:12px;box-shadow:0 0 20px rgba(0,0,0,0.7);">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
     <strong style="color:#fbbf24;letter-spacing:1px;">2DHISTORY // SHORTS</strong>
     <button onclick="document.getElementById('shortsBody').classList.toggle('hide-box')" style="background:none;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:1px 7px;cursor:pointer;">_</button>
@@ -604,12 +604,22 @@ addEventListener('keydown',e=>{if(e.key==='Escape')chiudiNota()});
       <button onclick="jarvisAction('/short/crea',{})" style="flex:1;background:#d97706;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:bold;cursor:pointer;">Crea Short</button>
       <button onclick="jarvisAction('/short/conferma',{})" style="flex:1;background:#16a34a;color:#fff;border:none;border-radius:7px;padding:7px;font-weight:bold;cursor:pointer;">Va bene (Pubblica)</button>
     </div>
-    <button onclick="jarvisAction('/chiedi',{messaggio:'Controlla e rispondi ai nuovi commenti su YouTube'})" style="width:100%;margin-bottom:6px;background:rgba(251,191,36,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.4);border-radius:7px;padding:6px;cursor:pointer;">Rispondi ai commenti</button>
-    <div id="shortInfo" style="font-size:11px;color:#fcd34d;margin-bottom:6px;max-height:70px;overflow-y:auto;">Pronto per creare o controllare commenti.</div>
+    <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <button onclick="aggiornaAnteprima()" style="flex:1;background:rgba(56,189,248,0.2);color:#7dd3fc;border:1px solid rgba(56,189,248,0.5);border-radius:7px;padding:6px;cursor:pointer;">Aggiorna Anteprima</button>
+      <button onclick="jarvisAction('/chiedi',{messaggio:'Controlla e rispondi ai nuovi commenti su YouTube'})" style="flex:1;background:rgba(251,191,36,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.4);border-radius:7px;padding:6px;cursor:pointer;">Commenti YT</button>
+    </div>
+    <div id="shortInfo" style="font-size:11px;color:#fcd34d;margin-bottom:6px;max-height:80px;overflow-y:auto;">Pronto.</div>
     <video id="shortPreviewPlayer" src="/short_preview" controls playsinline style="width:100%;max-height:210px;border-radius:8px;background:#000;border:1px solid rgba(251,191,36,0.3);"></video>
   </div>
 </div>
 <script>
+function aggiornaAnteprima() {
+  const info = document.getElementById('shortInfo');
+  const v = document.getElementById('shortPreviewPlayer');
+  v.src = '/short_preview?t=' + Date.now();
+  v.load();
+  info.textContent = 'Anteprima aggiornata! Premi Play se il video è pronto.';
+}
 async function jarvisAction(url, bodyObj) {
   const info = document.getElementById('shortInfo');
   info.textContent = 'Elaborazione in corso, Signore...';
@@ -617,13 +627,13 @@ async function jarvisAction(url, bodyObj) {
     const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(bodyObj) });
     const d = await r.json();
     info.textContent = d.risposta || d.message || JSON.stringify(d);
-    const v = document.getElementById('shortPreviewPlayer');
-    v.src = '/short_preview?t=' + Date.now();
+    aggiornaAnteprima();
   } catch (e) {
     info.textContent = 'Errore di rete con il server.';
   }
 }
-</script>
+  </script>
+
   
 </body>
 </html>
