@@ -845,7 +845,8 @@ class H(BaseHTTPRequestHandler):
             self._json({"error": "JSON non valido"}, 400)
             return                                                                                                                                                        
             if percorso in ("/chiedi", "/cervello", "/chat"):
-            messaggio = str(payload.get("messaggio") or payload.get("domanda") or payload.get("testo") or payload.get("message") or "").strip()
+              messaggio = str(next((v for v in payload.values() if isinstance(v, str) and v.strip()), "")).strip() if isinstance(payload, dict) else ""
+                
             if not messaggio:
                 self._json({"error": "Messaggio vuoto"}, 400)
                 return
