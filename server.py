@@ -845,8 +845,8 @@ class H(BaseHTTPRequestHandler):
             self._json({"error": "JSON non valido"}, 400)
             return
 
-                if percorso in ("/chiedi", "/cervello"):
-            messaggio = str(payload.get("messaggio") or payload.get("domanda") or payload.get("testo") or "").strip()
+                        if percorso in ("/chiedi", "/cervello", "/chat"):
+            messaggio = str(payload.get("messaggio") or payload.get("domanda") or payload.get("testo") or payload.get("message") or "").strip()
             if not messaggio:
                 self._json({"error": "Messaggio vuoto"}, 400)
                 return
@@ -857,15 +857,13 @@ class H(BaseHTTPRequestHandler):
                 with _LOCK:
                     attesa_conf = _STATO_SHORT["attesa_conferma"]
                 self._json({
+                    "reply": risposta,
                     "risposta": risposta,
                     "testo": risposta,
                     "attesa_conferma": attesa_conf,
                     "short": shorts_creator.leggi_info_short()
                 })
                 
-            finally:
-                imposta_interazione("riposo")
-
         elif percorso == "/short/crea":
             threading.Thread(target=esegui_creazione_short_e_notifica, daemon=True).start()
             self._json({"ok": True, "message": "Creazione Short avviata"})
