@@ -615,6 +615,15 @@ addEventListener('keydown',e=>{if(e.key==='Escape')chiudiNota()});
   </div>
 </div>
 <script>
+async function parlaJarvis(testo) {
+  try {
+    const r = await fetch('/tts_stream', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({testo}) });
+    if (r.ok) {
+      const a = new Audio(URL.createObjectURL(await r.blob()));
+      await a.play();
+    }
+  } catch (_) {}
+}
 function aggiornaAnteprima() {
   const info = document.getElementById('shortInfo');
   const v = document.getElementById('shortPreviewPlayer');
@@ -625,17 +634,41 @@ function aggiornaAnteprima() {
 async function jarvisAction(url, bodyObj) {
   const info = document.getElementById('shortInfo');
   info.textContent = 'Elaborazione in corso, Signore...';
+  if (url === '/short/crea') {
+    parlaJarvis('Sì Signore, avvio subito la creazione dello Short. Desidera altro nel frattempo, Signore?');
+  }
   try {
     const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(bodyObj) });
     const d = await r.json();
-    info.textContent = d.risposta || d.message || JSON.stringify(d);
+    const msg = d.risposta || d.message || 'Fatto, Signore.';
+    info.textContent = msg;
+    if (url !== '/short/crea') parlaJarvis(msg + ' Desidera altro, Signore?');
     aggiornaAnteprima();
   } catch (e) {
     info.textContent = 'Errore di rete con il server.';
   }
 }
-  </script>
+const _origFetch = window.fetch;
+window.fetch = async function(input, init) {
+  if (typeof input === 'string' && input.includes('/chiedi') && init && init.body) {
+    try {
+      const parsed = JSON.parse(init.body);
+      const m = (parsed.messaggio || '').toLowerCase();
+      if (m.includes('crea') && m.includes('short')) {
+        jarvisAction('/short/crea', {});
+        return new Response(JSON.stringify({ risposta: 'Sì Signore, avvio subito la creazione dello Short. Desidera altro nel frattempo, Signore?' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (m.includes('va bene') || m.includes('pubblica')) {
+        jarvisAction('/short/conferma', {});
+        return new Response(JSON.stringify({ risposta: 'Sì Signore, pubblico subito lo Short sul canale. Vuole che controlli anche i commenti, Signore?' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    } catch (_) {}
+  }
+  return _origFetch.apply(this, arguments);
+};
+</script>
 
   
 </body>
+  
 </html>
