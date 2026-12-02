@@ -650,22 +650,20 @@ async function jarvisAction(url, bodyObj) {
 }
 const _origFetch = window.fetch;
 window.fetch = async function(input, init) {
-  const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
   if (init && init.body && typeof init.body === 'string') {
     const lowBody = init.body.toLowerCase();
     if (lowBody.includes('short') || lowBody.includes('crea sho')) {
       jarvisAction('/short/crea', {});
-      return new Response(JSON.stringify({ risposta: 'Sì Signore, avvio subito la creazione dello Short animato. Desidera altro nel frattempo, Signore?' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ reply: 'Sì Signore, avvio subito la creazione dello Short animato. Desidera altro nel frattempo, Signore?', risposta: 'Sì Signore, avvio subito la creazione dello Short animato.' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     if (lowBody.includes('va bene') || lowBody.includes('pubblica')) {
       jarvisAction('/short/conferma', {});
-      return new Response(JSON.stringify({ risposta: 'Sì Signore, pubblico subito lo Short sul canale. Vuole che controlli anche i commenti, Signore?' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ reply: 'Sì Signore, pubblico subito lo Short sul canale. Vuole che controlli anche i commenti, Signore?', risposta: 'Sì Signore, pubblico subito lo Short sul canale.' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
   }
   return _origFetch.apply(this, arguments);
 };
 </script>
-  
   
 </body>
   
