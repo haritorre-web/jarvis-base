@@ -593,7 +593,9 @@ cv.addEventListener('click',e=>{const n=vicino(e.clientX,e.clientY);if(n)apriNot
 cv.addEventListener('mousemove',e=>{cv.style.cursor=vicino(e.clientX,e.clientY)?'pointer':'default'});
 $('notaX').onclick=chiudiNota;
 addEventListener('keydown',e=>{if(e.key==='Escape')chiudiNota()});
-</s<div id="shortsHudBox" style="position:fixed;right:14px;bottom:14px;width:300px;max-width:92vw;background:rgba(12,9,5,0.92);border:1px solid rgba(251,191,36,0.45);border-radius:12px;padding:10px;z-index:9999;color:#fde68a;font-family:monospace;font-size:12px;box-shadow:0 0 20px rgba(0,0,0,0.7);">
+</script>
+<div id="shortsHudBox" style="position:fixed;right:14px;bottom:14px;width:300px;max-width:92vw;background:rgba(12,9,5,0.92);border:1px solid rgba(251,191,36,0.45);border-radius:12px;padding:10px;z-index:9999;color:#fde68a;font-family:monospace;font-size:12px;box-shadow:0 0 20px rgba(0,0,0,0.7);">
+  
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
     <strong style="color:#fbbf24;letter-spacing:1px;">2DHISTORY // SHORTS</strong>
     <button onclick="document.getElementById('shortsBody').classList.toggle('hide-box')" style="background:none;border:1px solid #fbbf24;color:#fbbf24;border-radius:6px;padding:1px 7px;cursor:pointer;">_</button>
